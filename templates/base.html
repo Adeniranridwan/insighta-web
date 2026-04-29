@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Insighta Labs+{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+{% if user %}
+<nav class="navbar">
+  <div class="nav-brand">🔬 Insighta Labs<span class="plus">+</span></div>
+  <div class="nav-user">
+    {% if user.avatar_url %}
+      <img src="{{ user.avatar_url }}" alt="avatar" class="avatar"/>
+    {% endif %}
+    <span>{{ user.username }}</span>
+    <span class="badge badge-{{ user.role }}">{{ user.role }}</span>
+    <a href="/logout" class="btn btn-sm btn-outline">Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

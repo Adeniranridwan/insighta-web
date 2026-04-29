@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Insighta Labs+{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h2>Profiles</h2>
+  {% if user and user.role == "admin" %}
+  <button onclick="document.getElementById('createModal').style.display='flex'" class="btn btn-primary">
+    + New Profile
+  </button>
+  {% endif %}
+</div>
+
+<!-- Filters -->
+<form method="get" action="/dashboard" class="filter-bar">
+  <input type="text" name="gender"     placeholder="Gender (male/female)" value="{{ filters.gender }}"     class="filter-input"/>
+  <input type="text" name="age_group"  placeholder="Age Group"            value="{{ filters.age_group }}"  class="filter-input"/>
+  <input type="text" name="country_id" placeholder="Country ID (e.g. NG)" value="{{ filters.country_id }}" class="filter-input"/>
+  <input type="hidden" name="page" value="1"/>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a href="/dashboard" class="btn btn-outline">Clear</a>
+  <a href="/export?gender={{ filters.gender }}&age_group={{ filters.age_group }}&country_id={{ filters.country_id }}" class="btn btn-outline">⬇ Export CSV</a>
+</form>
+
+<!-- Table -->
+{% if profiles %}
+<div class="table-wrapper">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Gender</th>
+        <th>Age</th>
+        <th>Group</th>
+        <th>Country</th>
+        <th>Created</th>
+        {% if user and user.role == "admin" %}<th>Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in profiles %}
+      <tr>
+        <td><a href="/profile/{{ p.id }}">{{ p.name }}</a></td>
+        <td><span class="badge badge-{{ p.gender }}">{{ p.gender }}</span></td>
+        <td>{{ p.age }}</td>
+        <td>{{ p.age_group }}</td>
+        <td>{{ p.country_name }} ({{ p.country_id }})</td>
+        <td>{{ p.created_at[:10] }}</td>
+        {% if user and user.role == "admin" %}
+        <td>
+          <form method="post" action="/profile/{{ p.id }}/delete"
+                onsubmit="return confirm('Delete {{ p.name }}?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}"/>
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Pagination -->
+{% if meta %}
+<div class="pagination">
+  {% if meta.page > 1 %}
+  <a href="/dashboard?page={{ meta.page - 1 }}&limit={{ meta.limit }}&gender={{ filters.gender }}&age_group={{ filters.age_group }}&country_id={{ filters.country_id }}" class="btn btn-outline btn-sm">← Prev</a>
+  {% endif %}
+  <span class="page-info">Page {{ meta.page }} of {{ meta.total_pages }} ({{ meta.total }} total)</span>
+  {% if meta.page < meta.total_pages %}
+  <a href="/dashboard?page={{ meta.page + 1 }}&limit={{ meta.limit }}&gender={{ filters.gender }}&age_group={{ filters.age_group }}&country_id={{ filters.country_id }}" class="btn btn-outline btn-sm">Next →</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+  <p>No profiles found.</p>
+</div>
+{% endif %}
+
+<!-- Create Profile Modal (admin only) -->
+{% if user and user.role == "admin" %}
+<div id="createModal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <h3>Create New Profile</h3>
+    <input type="text" id="profileName" placeholder="Enter a name" class="filter-input" style="width:100%; margin-bottom:1rem"/>
+    <div class="modal-actions">
+      <button onclick="createProfile()" class="btn btn-primary">Create</button>
+      <button onclick="document.getElementById('createModal').style.display='none'" class="btn btn-outline">Cancel</button>
+    </div>
+    <div id="createResult" style="margin-top:.75rem; font-size:.875rem"></div>
+  </div>
+</div>
+
+<script>
+async function createProfile() {
+  const name = document.getElementById("profileName").value.trim();
+  const result = document.getElementById("createResult");
+  if (!name) { result.innerHTML = '<span style="color:red">Please enter a name</span>'; return; }
+  result.textContent = "Creating...";
+  const resp = await fetch("http://localhost:8000/api/profiles", {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "X-API-Version": "1"},
+    credentials: "include",
+    body: JSON.stringify({name}),
+  });
+  if (resp.ok) {
+    result.innerHTML = '<span style="color:green">Profile created! Refreshing...</span>';
+    setTimeout(() => location.reload(), 1000);
+  } else {
+    const err = await resp.json();
+    result.innerHTML = '<span style="color:red">Error: ' + (err.detail || err.message) + '</span>';
+  }
+}
+</script>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.name }} — Insighta Labs+{% endblock %}
+{% block content %}
+
+<div style="margin-bottom:1.5rem">
+  <a href="/dashboard" class="btn btn-outline btn-sm">← Back to Dashboard</a>
+</div>
+
+<div class="profile-card">
+  <h2>{{ profile.name }}</h2>
+  <div class="profile-grid">
+    <div class="profile-item"><span class="label">Gender</span><span class="badge badge-{{ profile.gender }}">{{ profile.gender }}</span></div>
+    <div class="profile-item"><span class="label">Gender Probability</span><span>{{ "%.0f"|format(profile.gender_probability * 100) }}%</span></div>
+    <div class="profile-item"><span class="label">Age</span><span>{{ profile.age }}</span></div>
+    <div class="profile-item"><span class="label">Age Group</span><span>{{ profile.age_group }}</span></div>
+    <div class="profile-item"><span class="label">Country</span><span>{{ profile.country_name }} ({{ profile.country_id }})</span></div>
+    <div class="profile-item"><span class="label">Country Probability</span><span>{{ "%.0f"|format(profile.country_probability * 100) }}%</span></div>
+    <div class="profile-item"><span class="label">Created</span><span>{{ profile.created_at[:10] }}</span></div>
+  </div>
+</div>
+
+{% endblock %}
